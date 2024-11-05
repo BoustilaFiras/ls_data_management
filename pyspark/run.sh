@@ -28,4 +28,3 @@ gsutil cat gs://myown_bucket/out/pagerank_data_10/part-r-00000
 
 ## delete cluster...
 gcloud dataproc clusters delete cluster-a35a --region europe-west1
-
