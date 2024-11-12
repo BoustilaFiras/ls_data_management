@@ -1,88 +1,96 @@
 #!/bin/bash
 
-# General Parameters
-input_path="gs://public_lddm_data/small_page_links.nt"
-iterations=10
-output_base="gs://pagerank_rdd/pagerank_output"
-cluster_name="pagerank-cluster"
-project_id="fofo01"
-region="europe-west1"
-
-# Default values for parameters
-num_nodes=${1:-1}  # Number of nodes; default is 1 if not provided
-partitioning_type=${2:-"by_url"}  # Partitioning type; default is "by_url" if not provided
-
-# Validate partitioning type
-if [[ "$partitioning_type" != "by_url" && "$partitioning_type" != "default" ]]; then
-    echo "Invalid partitioning type. Use 'by_url' or 'default'."
+# Vérifier si le nombre correct d'arguments est passé
+if [ "$#" -ne 2 ]; then
+    echo "Usage: $0 <num_nodes> <partitioning>"
+    echo "num_nodes: 1, 2, or 4"
+    echo "partitioning: by_url or default"
     exit 1
 fi
 
-# Map partitioning type to boolean for use_url_partition parameter in Python script
-use_url_partition=false
-if [ "$partitioning_type" == "by_url" ]; then
-    use_url_partition=true
+# Paramètres en ligne de commande
+num_nodes=$1
+partitioning=$2
+
+# Paramètres généraux
+input_path="gs://public_lddm_data/page_links_en.nt.bz2"
+iterations=10
+output_base="gs://pagerank_pysparkrdd/pagerank_output"
+cluster_name="pagerank-rdd-cluster"
+project_id="fofo01"
+region="europe-west1"
+
+# Vérification des valeurs de paramètre
+if [[ "$num_nodes" != "1" && "$num_nodes" != "2" && "$num_nodes" != "4" ]]; then
+    echo "Erreur: num_nodes doit être 1, 2 ou 4. Vous avez fourni: $num_nodes."
+    exit 1
 fi
 
-# Number of partitions (adjustable as needed)
-num_partitions=8
+if [[ "$partitioning" != "by_url" && "$partitioning" != "default" ]]; then
+    echo "Erreur: partitioning doit être 'by_url' ou 'default'. Vous avez fourni: $partitioning."
+    exit 1
+fi
 
-# Remove previous results
-rm -f execution_times_rdd.txt highest_pagerank_rdd.txt
+# Supprimer le cluster s'il existe déjà
+echo "Vérification de l'existence du cluster..."
+if gcloud dataproc clusters describe $cluster_name --region $region >/dev/null 2>&1; then
+    echo "Le cluster $cluster_name existe déjà, suppression en cours..."
+    gcloud dataproc clusters delete $cluster_name --region $region --quiet || exit 1
+fi
 
-# Function to run the PageRank RDD test
-run_pagerank_rdd_test() {
-    local output_path="${output_base}/${num_nodes}_nodes/${partitioning_type}"
+# Créer le cluster
+echo "Création du cluster $cluster_name..."
+if [ "$num_nodes" -eq 1 ]; then
+    gcloud dataproc clusters create $cluster_name \
+        --region=$region \
+        --single-node \
+        --enable-component-gateway \
+        --master-machine-type=n1-standard-4 \
+        --master-boot-disk-size=500 \
+        --project=$project_id \
+        --image-version=2.0-debian10 || exit 1
+else
+    gcloud dataproc clusters create $cluster_name \
+        --region=$region \
+        --enable-component-gateway \
+        --num-workers=$num_nodes \
+        --worker-machine-type=n1-standard-4 \
+        --worker-boot-disk-size=500 \
+        --master-machine-type=n1-standard-4 \
+        --master-boot-disk-size=500 \
+        --project=$project_id \
+        --image-version=2.0-debian10 || exit 1
+fi
 
-    # Check if the cluster already exists, and delete if it does
-    if gcloud dataproc clusters describe $cluster_name --region $region >/dev/null 2>&1; then
-        gcloud dataproc clusters delete $cluster_name --region $region --quiet
-    fi
+echo "Cluster $cluster_name créé avec succès."
+echo "Running on ${num_nodes} nodes with partitioning: ${partitioning}"
 
-    # Cluster creation based on the number of nodes
-    if [ "$num_nodes" -eq 1 ]; then
-        # Create a single-node cluster (only the master node)
-        gcloud dataproc clusters create $cluster_name \
-            --region=$region \
-            --single-node \
-            --master-machine-type=n1-highmem-8 \
-            --master-boot-disk-size=500 \
-            --project=$project_id \
-            --image-version=2.0-debian10
-        echo "Running on single-node master only (1 node)"
-    else
-        # Create a multi-node cluster
-        gcloud dataproc clusters create $cluster_name \
-            --region=$region \
-            --enable-component-gateway \
-            --num-workers=$num_nodes \
-            --worker-machine-type=n1-standard-4 \
-            --worker-boot-disk-size=500 \
-            --master-machine-type=n1-standard-4 \
-            --master-boot-disk-size=500 \
-            --project=$project_id \
-            --image-version=2.0-debian10
-        echo "Running on $num_nodes nodes with partitioning: $partitioning_type"
-    fi
+# Chemin de sortie pour les résultats avec timestamp
+output_path="${output_base}/${num_nodes}_nodes/${partitioning}"
 
-    # Run the Python RDD script with specified partitioning and output path
-    start_time=$(date +%s)
-    gcloud dataproc jobs submit pyspark \
-        --region $region \
-        --cluster $cluster_name \
-        gs://pagerank_rdd/pagerank_rdd.py -- \
-        $input_path $iterations $num_partitions $use_url_partition $output_path
-    end_time=$(date +%s)
+# Mesure du temps d'exécution en millisecondes
+start_time=$(date +%s%3N)
 
-    # Log the execution time
-    echo "${num_nodes} nodes, Partitioning: ${partitioning_type}, Execution time: $(($end_time - $start_time)) seconds" >> execution_times_rdd.txt
+echo "Soumission du job PySpark..."
+if ! gcloud dataproc jobs submit pyspark \
+    --region=$region \
+    --cluster=$cluster_name \
+    gs://pagerank_pysparkrdd/pagerank_rdd.py -- \
+    $input_path $iterations $partitioning; then
+    echo "Erreur lors de l'exécution du job PySpark." >&2
+    exit 1
+fi
 
-    # Delete the cluster to avoid charges
-    gcloud dataproc clusters delete $cluster_name --region $region --quiet
-}
+end_time=$(date +%s%3N)
 
-# Run the PageRank RDD test with provided or default configuration
-run_pagerank_rdd_test
+# Calculer et stocker le temps d'exécution en millisecondes
+exec_time=$(($end_time - $start_time))
+echo "${num_nodes} nodes, Partitioning: ${partitioning}, Execution time: ${exec_time} ms" >> execution_times_rdd01.txt
 
-# Display results
-cat execution_times_rdd.txt
+# Afficher les résultats dans la console
+echo "Execution time for ${num_nodes} nodes, Partitioning: ${partitioning}: ${exec_time} ms"
+
+# Supprimer le cluster pour éviter les frais
+echo "Suppression du cluster $cluster_name..."
+gcloud dataproc clusters delete $cluster_name --region=$region --quiet || exit 1
+echo "Cluster $cluster_name supprimé avec succès."

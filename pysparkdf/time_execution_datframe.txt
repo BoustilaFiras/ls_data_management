@@ -1,0 +1,6 @@
+1 nodes, Partitioning: default, Execution time: FAILED
+2 nodes, Partitioning: default, Execution time: 2523456 ms
+4 nodes, Partitioning: default, Execution time: 1628479 ms
+1 nodes, Partitioning: by_url, Execution time: FAILED
+2 nodes, Partitioning: by_url, Execution time: 2223965 ms
+4 nodes, Partitioning: by_url, Execution time: 1436265 ms

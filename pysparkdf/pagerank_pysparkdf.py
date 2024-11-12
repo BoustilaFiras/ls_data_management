@@ -6,6 +6,7 @@ def parse_neighbors(urls):
     """Parses a URLs pair string into (url, neighbor)."""
     parts = urls.split()
     return parts[0], parts[2]
+
 def main(input_path, iterations, output_path, partitioning):
     spark = SparkSession.builder.appName("pagerank_pysparkdf").getOrCreate()
     sc = spark.sparkContext
@@ -17,10 +18,10 @@ def main(input_path, iterations, output_path, partitioning):
 
     # Apply partitioning based on the configuration
     if partitioning == "by_url":
-        links = links.repartitionByRange("url")
+        links = links.repartitionByRange("url")  # Partition by URL to reduce shuffle
         print("Partitioned by URL")
     else:
-        links = links.repartition(4)
+        links = links.repartition(4)  # Default partitioning
         print("Default partitioning")
 
     # Initialize ranks DataFrame with initial rank of 1.0 for each URL
@@ -41,19 +42,7 @@ def main(input_path, iterations, output_path, partitioning):
 
     # Save final ranks to output path in GCS
     ranks.write.mode("overwrite").csv(output_path)
-
-    # Get top 10 URLs with the highest PageRank and display them
-    top_10_ranks = ranks.orderBy(col("rank").desc()).limit(10)
-    top_10_ranks.show()
-
-    # Write the top 10 ranks to a local file for logging
-    with open("highest_pagerank02.txt", "a") as f:
-        f.write("Top 10 URLs with highest PageRank:\n")
-        for row in top_10_ranks.collect():
-            f.write(f"URL: {row['url']}, Rank: {row['rank']}\n")
-
     spark.stop()
-
 
 if __name__ == "__main__":
     if len(sys.argv) != 5:
