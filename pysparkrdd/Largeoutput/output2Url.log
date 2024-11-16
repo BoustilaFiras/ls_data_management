@@ -1,0 +1,103 @@
+nohup: ignoring input
+Vérification de l'existence du cluster...
+Création du cluster pagerank-rdd-cluster...
+Waiting on operation [projects/even-boulder-401019/regions/europe-west1/operations/ff0f92e1-fd55-35b6-9bda-41dfe5fd22bc].
+Waiting for cluster creation operation...
+WARNING: Failed to validate permissions required for default service account: '1007724615938-compute@developer.gserviceaccount.com'. Cluster creation could still be successful if required permissions have been granted to the respective service accounts as mentioned in the document https://cloud.google.com/dataproc/docs/concepts/configuring-clusters/service-accounts#dataproc_service_accounts_2. This could be due to Cloud Resource Manager API hasn't been enabled in your project '1007724615938' before or it is disabled. Enable it by visiting 'https://console.developers.google.com/apis/api/cloudresourcemanager.googleapis.com/overview?project=1007724615938'.
+WARNING: For PD-Standard without local SSDs, we strongly recommend provisioning 1TB or larger to ensure consistently high I/O performance. See https://cloud.google.com/compute/docs/disks/performance for information on disk I/O performance.
+WARNING: The firewall rules for specified network or subnetwork would allow ingress traffic from 0.0.0.0/0, which could be a security risk.
+WARNING: The specified custom staging bucket 'dataproc-staging-europe-west1-1007724615938-xihn8puw' is not using uniform bucket level access IAM configuration. It is recommended to update bucket to enable the same. See https://cloud.google.com/storage/docs/uniform-bucket-level-access.
+.........................................................................................................................done.
+Created [https://dataproc.googleapis.com/v1/projects/even-boulder-401019/regions/europe-west1/clusters/pagerank-rdd-cluster] Cluster placed in zone [europe-west1-c].
+Cluster pagerank-rdd-cluster créé avec succès.
+Running on 2 nodes with partitioning: by_url
+Soumission du job PySpark...
+Job [396041999b9946009990d1304cd70ed2] submitted.
+Waiting for job output...
+24/11/15 20:30:49 INFO org.apache.spark.SparkEnv: Registering MapOutputTracker
+24/11/15 20:30:50 INFO org.apache.spark.SparkEnv: Registering BlockManagerMaster
+24/11/15 20:30:50 INFO org.apache.spark.SparkEnv: Registering BlockManagerMasterHeartbeat
+24/11/15 20:30:50 INFO org.apache.spark.SparkEnv: Registering OutputCommitCoordinator
+24/11/15 20:30:50 INFO org.sparkproject.jetty.util.log: Logging initialized @4961ms to org.sparkproject.jetty.util.log.Slf4jLog
+24/11/15 20:30:50 INFO org.sparkproject.jetty.server.Server: jetty-9.4.40.v20210413; built: 2021-04-13T20:42:42.668Z; git: b881a572662e1943a14ae12e7e1207989f218b74; jvm 1.8.0_422-b05
+24/11/15 20:30:50 INFO org.sparkproject.jetty.server.Server: Started @5166ms
+24/11/15 20:30:50 INFO org.sparkproject.jetty.server.AbstractConnector: Started ServerConnector@2f9658d6{HTTP/1.1, (http/1.1)}{0.0.0.0:42687}
+24/11/15 20:30:52 INFO com.google.cloud.dataproc.DataprocSparkPlugin: Registered 128 driver metrics
+24/11/15 20:30:53 INFO org.apache.hadoop.yarn.client.RMProxy: Connecting to ResourceManager at pagerank-rdd-cluster-m/10.132.0.49:8032
+24/11/15 20:30:53 INFO org.apache.hadoop.yarn.client.AHSProxy: Connecting to Application History server at pagerank-rdd-cluster-m/10.132.0.49:10200
+24/11/15 20:30:54 INFO org.apache.hadoop.conf.Configuration: resource-types.xml not found
+24/11/15 20:30:54 INFO org.apache.hadoop.yarn.util.resource.ResourceUtils: Unable to find 'resource-types.xml'.
+24/11/15 20:30:55 INFO org.apache.hadoop.yarn.client.api.impl.YarnClientImpl: Submitted application application_1731702598647_0001
+24/11/15 20:30:56 INFO org.apache.hadoop.yarn.client.RMProxy: Connecting to ResourceManager at pagerank-rdd-cluster-m/10.132.0.49:8030
+24/11/15 20:30:58 INFO com.google.cloud.hadoop.repackaged.gcs.com.google.cloud.hadoop.gcsio.GoogleCloudStorageImpl: Ignoring exception of type GoogleJsonResponseException; verified object already exists with desired state.
+Partitionnement par URL activé.
+Iteration 1
+('http://dbpedia.org/resource/2006_albums', 335.00340190922844)
+('http://dbpedia.org/resource/Mana_Endo', 1.685480713996769)
+('http://dbpedia.org/resource/Elisabeth_of_Bavaria', 24.254946997567135)
+('http://dbpedia.org/resource/Listed_building', 173.22550005731836)
+('http://dbpedia.org/resource/Latino_%28U.S._Census%29', 675.117362313894)
+...
+Iteration 2
+('http://dbpedia.org/resource/C.G._Jung_and_Hermann_Hesse', 0.15279512685953728)
+('http://dbpedia.org/resource/Bakersfield_High_School', 0.8347255218631631)
+('http://dbpedia.org/resource/Old_Bromsgrovians', 1.7688165701892042)
+('http://dbpedia.org/resource/Knights_Grand_Cross_of_the_Royal_Victorian_Order', 19.852979825954073)
+('http://dbpedia.org/resource/History_of_Kansas', 4.218480953308705)
+...
+Iteration 3
+('http://dbpedia.org/resource/Hungary', 678.18135468368)
+('http://dbpedia.org/resource/Parc_de_Miribel-Jonage', 0.4898678348790598)
+('http://dbpedia.org/resource/David_Alfaro_Siqueiros', 6.947525932656666)
+('http://dbpedia.org/resource/Cooperative_principle', 1.1007843475602888)
+('http://dbpedia.org/resource/8-track_tape', 12.313350422586558)
+...
+
+Top  des entités avec le plus grand PageRank:
+http://dbpedia.org/resource/Living_people a un rang de: 36794.33146754511.
+
+Entité avec le plus grand PageRank: http://dbpedia.org/resource/Living_people avec un rang de 36794.33146754511.
+
+Temps d'exécution total avec partitionnement: 2525379 millisecondes.
+24/11/15 21:13:32 INFO org.sparkproject.jetty.server.AbstractConnector: Stopped Spark@2f9658d6{HTTP/1.1, (http/1.1)}{0.0.0.0:0}
+24/11/15 21:13:32 INFO com.google.cloud.dataproc.DataprocSparkPlugin: Shutting down driver plugin. metrics=[files_created=1, gcs_api_server_not_implemented_error_count=0, gcs_api_server_timeout_count=0, action_http_post_request_failures=0, op_get_list_status_result_size=1, op_open=0, gcs_api_client_unauthorized_response_count=0, action_http_head_request_failures=0, stream_read_close_operations=0, stream_read_bytes_backwards_on_seek=0, exception_count=13, gcs_api_total_request_count=17, op_create=1, gcs_api_client_bad_request_count=0, op_create_non_recursive=0, gcs_api_client_gone_response_count=0, stream_write_operations=0, stream_read_operations=0, gcs_api_client_request_timeout_count=0, op_rename=0, op_get_file_status=3, stream_read_total_bytes=0, op_glob_status=0, stream_read_exceptions=0, action_http_get_request_failures=0, op_exists=0, stream_write_bytes=630318, op_xattr_list=0, stream_write_exceptions=0, gcs_api_server_unavailable_count=0, directories_created=0, files_delete_rejected=0, op_xattr_get_named=0, op_hsync=0, stream_read_operations_incomplete=0, op_delete=0, stream_read_bytes=0, gcs_api_client_non_found_response_count=6, gcs_api_client_requested_range_not_statisfiable_count=0, op_hflush=0, op_list_status=1, op_xattr_get_named_map=0, gcs_api_client_side_error_count=20, op_get_file_checksum=0, action_http_delete_request_failures=0, gcs_api_server_internal_error_count=0, stream_read_seek_bytes_skipped=0, stream_write_close_operations=0, op_list_files=0, files_deleted=0, op_mkdirs=1, gcs_api_client_rate_limit_error_count=0, action_http_put_request_failures=0, gcs_api_server_bad_gateway_count=0, stream_read_seek_backward_operations=0, gcs_api_server_side_error_count=0, action_http_patch_request_failures=0, stream_read_seek_operations=0, stream_read_seek_forward_operations=0, gcs_api_client_precondition_failed_response_count=1, directories_deleted=0, op_xattr_get_map=0, delegation_tokens_issued=0, op_create_min=89, op_delete_min=0, op_mkdirs_min=206, op_create_non_recursive_min=0, op_glob_status_min=0, op_hsync_min=0, op_xattr_get_named_min=0, op_list_status_min=26, op_xattr_get_named_map_min=0, stream_read_close_operations_min=0, stream_read_operations_min=0, stream_read_seek_operations_min=0, op_hflush_min=0, op_xattr_get_map_min=0, op_xattr_list_min=0, stream_write_operations_min=0, op_get_file_status_min=24, op_open_min=0, op_rename_min=0, delegation_tokens_issued_min=0, stream_write_close_operations_min=0, stream_read_close_operations_max=0, stream_read_operations_max=0, stream_read_seek_operations_max=0, op_hflush_max=0, op_xattr_list_max=0, op_xattr_get_map_max=0, op_xattr_get_named_max=0, op_create_non_recursive_max=0, op_glob_status_max=0, op_get_file_status_max=240, stream_write_close_operations_max=0, op_open_max=0, delegation_tokens_issued_max=0, op_mkdirs_max=206, op_rename_max=0, op_create_max=89, op_delete_max=0, op_list_status_max=26, op_xattr_get_named_map_max=0, stream_write_operations_max=0, op_hsync_max=0, op_list_status_mean=26, stream_read_close_operations_mean=0, op_open_mean=0, op_xattr_get_named_map_mean=0, op_xattr_list_mean=0, op_mkdirs_mean=206, stream_write_close_operations_mean=0, op_rename_mean=0, op_hsync_mean=0, delegation_tokens_issued_mean=0, stream_read_operations_mean=0, op_xattr_get_map_mean=0, op_create_mean=89, op_glob_status_mean=0, op_delete_mean=0, stream_read_seek_operations_mean=0, stream_write_operations_mean=0, op_create_non_recursive_mean=0, op_hflush_mean=0, op_xattr_get_named_mean=0, op_get_file_status_mean=103, stream_write_operations_duration=0, stream_read_operations_duration=0]
+Job [396041999b9946009990d1304cd70ed2] finished successfully.
+done: true
+driverControlFilesUri: gs://dataproc-staging-europe-west1-1007724615938-xihn8puw/google-cloud-dataproc-metainfo/20c97b2b-4602-4ab0-a696-e270ddfa4e77/jobs/396041999b9946009990d1304cd70ed2/
+driverOutputResourceUri: gs://dataproc-staging-europe-west1-1007724615938-xihn8puw/google-cloud-dataproc-metainfo/20c97b2b-4602-4ab0-a696-e270ddfa4e77/jobs/396041999b9946009990d1304cd70ed2/driveroutput
+jobUuid: 1b447133-e50b-3812-8819-19a518448efe
+placement:
+  clusterName: pagerank-rdd-cluster
+  clusterUuid: 20c97b2b-4602-4ab0-a696-e270ddfa4e77
+pysparkJob:
+  args:
+  - gs://public_lddm_data/page_links_en.nt.bz2
+  - '3'
+  - by_url
+  mainPythonFileUri: gs://pagerank_rdd01/pagerank_rdd.py
+reference:
+  jobId: 396041999b9946009990d1304cd70ed2
+  projectId: even-boulder-401019
+status:
+  state: DONE
+  stateStartTime: '2024-11-15T21:13:35.077788Z'
+statusHistory:
+- state: PENDING
+  stateStartTime: '2024-11-15T20:30:43.488075Z'
+- state: SETUP_DONE
+  stateStartTime: '2024-11-15T20:30:43.519756Z'
+- details: Agent reported job success
+  state: RUNNING
+  stateStartTime: '2024-11-15T20:30:43.878968Z'
+yarnApplications:
+- name: PageRankRDD
+  progress: 1.0
+  state: FINISHED
+  trackingUrl: http://pagerank-rdd-cluster-m:8088/proxy/application_1731702598647_0001/
+Execution time for 2 nodes, Partitioning: by_url: 2578884 ms
+Suppression du cluster pagerank-rdd-cluster...
+Waiting on operation [projects/even-boulder-401019/regions/europe-west1/operations/60957031-1e47-348a-b8a3-1524d6da3317].
+Waiting for cluster deletion operation...
+..............................done.
+Deleted [https://dataproc.googleapis.com/v1/projects/even-boulder-401019/regions/europe-west1/clusters/pagerank-rdd-cluster].
+Cluster pagerank-rdd-cluster supprimé avec succès.
