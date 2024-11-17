@@ -43,7 +43,7 @@ if __name__ == "__main__":
                  .map(lambda x: (x[0], [x[1]]))
 
     if partitioning == "by_url":
-        num_partitions = 4
+        num_partitions = 10
         links = links.partitionBy(num_partitions, lambda url: url_partition(url, num_partitions))
         print("Partitionnement par URL activé.")
     elif partitioning == "default":
@@ -73,8 +73,8 @@ if __name__ == "__main__":
     end_time = int(round(time.time() * 1000))
     total_time_ms = end_time - start_time
 
-    top_ranks = ranks.takeOrdered(10, key=lambda x: -x[1])
-    print("\nTop 10 des entités avec le plus grand PageRank:")
+    top_ranks = ranks.takeOrdered(1, key=lambda x: -x[1])
+    print("\nTop  des entités avec le plus grand PageRank:")
     for (link, rank) in top_ranks:
         print(f"{link} a un rang de: {rank}.")
 

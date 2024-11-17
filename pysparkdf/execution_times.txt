@@ -1,2 +1,0 @@
-1 nodes, Partitioning: by_url, Execution time: 1 seconds
-1 nodes, Partitioning: default, Execution time: 1 seconds
