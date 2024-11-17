@@ -47,6 +47,32 @@ This project implements the **PageRank** algorithm using **PySpark**, leveraging
   - **By URL**
 
 ---
+---
+
+## **Execution**
+
+To execute the code, use the provided shell scripts:
+
+```bash
+# For DataFrame-based implementation:
+nohup ./rundf.sh <num_nodes> <partitioning_strategy> &
+
+# For RDD-based implementation:
+nohup ./runrdd.sh <num_nodes> <partitioning_strategy> &
+```
+
+### **Parameters**:
+- `<num_nodes>`: Number of nodes (1, 2, or 4)
+- `<partitioning_strategy>`:
+  - `default`: 
+  - `by_url`: 
+
+**Example**:
+```bash
+nohup ./runrdd.sh 2 by_url &
+```
+
+---
 
 ## Execution Times
 
