@@ -1,5 +1,4 @@
-Voici une version du `README.md` qui est prête à être copiée et collée dans votre projet. Ce format est structuré pour être directement utilisé dans votre dépôt 
-# PageRank Implementation Using PySpark RDDs and DataFrames
+# Large Scale Data Management- PageRank Implementation Using PySpark RDDs and DataFrames
 
 ## Authors
 
