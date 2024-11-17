@@ -1,13 +1,12 @@
+Voici une version du `README.md` qui est prête à être copiée et collée dans votre projet. Ce format est structuré pour être directement utilisé dans votre dépôt 
 # PageRank Implementation Using PySpark RDDs and DataFrames
 
 ## Authors
 
-- **Firas Boustila** 
-- **Anis AIT YACOUB** 
+- **Firas Boustila**
+- **Anis AIT YACOUB**
 
----
-
-## **Project Structure**
+## Project Structure
 
 ```plaintext
 pysparkdf/
@@ -20,12 +19,12 @@ pysparkrdd/
 ├── Smalloutput/        
 ├── pagerank_rdd.py    
 ├── runrdd.sh 
-graphe/   
-
+graphe/    
+```
 
 ## Description
 
-This project implements the PageRank algorithm using PySpark, leveraging both the RDD and DataFrame APIs. The implementation is tested on two datasets: a "Small" link dataset and a "Large" link dataset. Execution times are compared across different configurations, focusing on partitioning strategies to reduce shuffle costs and improve performance.
+This project implements the **PageRank** algorithm using **PySpark**, leveraging both the **RDD** and **DataFrame** APIs. The implementation is tested on two datasets: a "Small" link dataset and a "Large" link dataset. Execution times are compared across different configurations, focusing on partitioning strategies to reduce shuffle costs and improve performance.
 
 ---
 
@@ -45,8 +44,8 @@ This project implements the PageRank algorithm using PySpark, leveraging both th
 - **Input path (Small dataset)**: `gs://public_lddm_data/small_page_links.nt`
 - **Iterations**: `3`
 - **Partitioning options**:
-  - **Default**: 
-  - **By URL**: 
+  - **Default**  
+  - **By URL**
 
 ---
 
@@ -88,17 +87,17 @@ This project implements the PageRank algorithm using PySpark, leveraging both th
 
 ---
 
-### Optimizations for Reducing Shuffle Costs
+## Optimizations for Reducing Shuffle Costs
 
 To improve performance and reduce shuffle costs, specific strategies were applied for both the DataFrame and RDD implementations:
 
-#### DataFrame Implementation
+### DataFrame Implementation
 - **Partitioning by URL**:  
   The `repartitionByRange` function was used to group URLs with similar hash values, minimizing shuffle during join operations.
 - **Caching**:  
   The `links` DataFrame was cached to reduce recomputation and leverage in-memory data storage across iterations.
 
-#### RDD Implementation
+### RDD Implementation
 - **Custom Partitioning**:  
   A custom partitioning function assigned URLs to specific partitions based on their hash, reducing shuffle during `join` and `reduceByKey` operations.
 - **Efficient Storage**:  
@@ -106,11 +105,15 @@ To improve performance and reduce shuffle costs, specific strategies were applie
 - **Key Combination**:  
   The use of `reduceByKey` grouped data efficiently, avoiding unnecessary overhead compared to `groupByKey`.
 
-#### Impact of Optimizations
+---
+
+### Impact of Optimizations
 - **Improved Partitioning**:  
   Strategies like partitioning by URL ensured related data was processed within the same partition, reducing shuffle and enhancing join performance.
 - **Reduced Shuffle Costs**:  
   These optimizations led to faster execution times and better scalability, particularly for larger datasets and multi-node setups.
+
+---
 
 ### Performance Comparison Graphs
 
@@ -121,3 +124,6 @@ Below are graphs illustrating execution time comparisons for small and large dat
 
 #### Small Dataset Execution Times
 ![Small Dataset Comparison](plot/small_comparison.png)
+
+
+   
